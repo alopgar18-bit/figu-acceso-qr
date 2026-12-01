@@ -95,9 +95,11 @@ const commitSchema = z.object({
   perRowActions: z
     .record(
       z.string(),
-      z.enum(["update", "create_here", "create_bis", "skip", "create_new"]),
+      z.enum(["update", "create_here", "create_bis", "skip", "create_new", "promote_waitlist"]),
     )
     .optional(),
+  /** Si está activo, cierra la ficha en lista de espera al dar de alta la entrada con butaca. */
+  promoteWaitlist: z.boolean().optional(),
   /**
    * Importación por tramos: el navegador envía las filas en bloques pequeños
    * para no superar los límites de tiempo/peticiones del servidor.
@@ -201,6 +203,7 @@ export const queueImport = createServerFn({ method: "POST" })
           mappings: [],
           rows,
           perRowActions: actions,
+          promoteWaitlist: data.promoteWaitlist ?? false,
           totalRows: data.rows.length,
         } as never,
       };

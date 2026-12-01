@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import type { CommitInput } from "./imports.functions";
-import { importRowId } from "./import-duplicates";
+import { importNameKey, importRowId } from "./import-duplicates";
 
 /**
  * Núcleo de la importación de un tramo de filas. Se usa tanto desde la
@@ -117,11 +117,11 @@ export async function runCommitChunk(
       (s ?? "").toString().trim().toUpperCase().replace(/[\s-]/g, "");
     // Paginado: sin esto, en sesiones de más de 1.000 inscritos la detección
     // de duplicados solo veía los primeros 1.000.
-    const sessionRoster: Array<{ id: string; person_id: string; people: unknown }> = [];
+    const sessionRoster: Array<{ id: string; person_id: string; status: string | null; people: unknown }> = [];
     for (let from = 0; ; from += 1000) {
       const { data: page, error: rErr } = await supabase
         .from("event_participants")
-        .select("id, person_id, people:person_id(first_name, last_name)")
+        .select("id, person_id, status, people:person_id(first_name, last_name)")
         .eq("session_id", data.sessionId)
         .order("id")
         .range(from, from + 999);
@@ -131,11 +131,18 @@ export async function runCommitChunk(
     }
     const nameToPersonId = new Map<string, string>();
     const sessionPersonIds = new Set<string>();
+    const waitlistIdsByName = new Map<string, string[]>();
     for (const ep of sessionRoster ?? []) {
       const ppl = ep.people as { first_name?: string | null; last_name?: string | null } | null;
       if (ep.person_id) sessionPersonIds.add(ep.person_id as string);
       if (!ppl) continue;
       nameToPersonId.set(nameKey(ppl.first_name, ppl.last_name), ep.person_id as string);
+      if (ep.status === "lista_espera") {
+        const k = importNameKey(ppl.first_name, ppl.last_name);
+        const list = waitlistIdsByName.get(k) ?? [];
+        list.push(ep.id);
+        waitlistIdsByName.set(k, list);
+      }
     }
 
     // ------------------------------------------------------------------
@@ -510,12 +517,35 @@ export async function runCommitChunk(
     for (const row of data.rows) {
       try {
         if (data.duplicateStrategy === "report_only") {
+          const shouldPromoteWaitlist =
+            (data.promoteWaitlist || data.perRowActions?.[String(row.rowIndex)] === "promote_waitlist") &&
+            (row.initial_status ?? data.defaultStatus) !== "lista_espera";
+          const closeWaitlistForRow = async (createdParticipantId: string) => {
+            if (!shouldPromoteWaitlist) return 0;
+            const k = importNameKey(row.first_name, row.last_name);
+            const ids = (waitlistIdsByName.get(k) ?? []).filter((id) => id !== createdParticipantId);
+            if (ids.length === 0) return 0;
+            const { error: wErr } = await supabase
+              .from("event_participants")
+              .update({
+                status: "cancelado_figurarte",
+                cancelled_at: new Date().toISOString(),
+                cancellation_reason: "Pasa a entrada en importación",
+              })
+              .eq("session_id", data.sessionId)
+              .eq("status", "lista_espera")
+              .in("id", ids);
+            if (wErr) throw new Error(`No se pudo cerrar la lista de espera (${wErr.message})`);
+            waitlistIdsByName.delete(k);
+            return ids.length;
+          };
           const participantId = await importRowId(batch.id, row.rowIndex, "participante");
           const { data: previous, error: previousError } = await supabase.from("event_participants")
             .select("id, status").eq("id", participantId).maybeSingle();
           if (previousError) throw new Error("No se pudo comprobar el reintento de la fila.");
           if (previous) {
             await maybeGenerateTicketFor(previous.id, previous.status, row);
+            await closeWaitlistForRow(previous.id);
             const { data: person, error } = await supabase.from("people").select("dni")
               .eq("id", await importRowId(batch.id, row.rowIndex, "persona")).single();
             if (error) throw new Error("No se pudo verificar el DNI de la fila recuperada.");
@@ -528,11 +558,14 @@ export async function runCommitChunk(
           const personId = await insertNewPerson(row, { id: await importRowId(batch.id, row.rowIndex, "persona") });
           const part = await insertParticipationFor(personId, row, participantId);
           await maybeGenerateTicketFor(part.id, part.status, row);
+          const closedWaitlist = await closeWaitlistForRow(part.id);
           const { data: person, error: personError } = await supabase.from("people").select("dni").eq("id", personId).single();
           if (personError) throw new Error("No se pudo verificar el DNI importado.");
           imported++;
           logRow(row, "inserted", part.id, row.dni && !person.dni
             ? "DNI compartido: inscripción independiente; DNI original conservado en observaciones e informe"
+            : closedWaitlist > 0
+            ? "Alta desde lista de espera (ficha de lista de espera cerrada)"
             : "Inscripción independiente; posibles coincidencias disponibles en el informe");
           continue;
         }

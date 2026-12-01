@@ -24,7 +24,11 @@ export interface DuplicateReportEntry {
 export function buildImportDuplicateReport(incoming: DuplicateReportEntry[], roster: DuplicateReportEntry[]) {
   const groups = new Map<string, DuplicateReportEntry[]>();
   const linkedIds = new Set(incoming.flatMap((r) => r.participant_id ? [r.participant_id] : []));
-  for (const entry of [...incoming, ...roster.filter((r) => !r.participant_id || !linkedIds.has(r.participant_id))]) {
+  const visibleRoster = roster.filter((r) => !r.participant_id || !linkedIds.has(r.participant_id));
+  const waitlistKeys = new Set(
+    visibleRoster.filter((r) => r.outcome === "lista_espera" && r.first_name.trim()).map((r) => importNameKey(r.first_name, r.last_name)),
+  );
+  for (const entry of [...incoming, ...visibleRoster]) {
     if (!entry.first_name.trim()) continue;
     const key = importNameKey(entry.first_name, entry.last_name);
     const group = groups.get(key) ?? [];
@@ -32,10 +36,17 @@ export function buildImportDuplicateReport(incoming: DuplicateReportEntry[], ros
     groups.set(key, group);
   }
   const duplicates = [...groups.values()].filter((g) => g.length > 1 && g.some((r) => r.origin === "archivo"));
+  const entries = duplicates.flatMap((group, i) => {
+    const fromWaitlist = group.some((r) => r.origin === "sesión" && r.outcome === "lista_espera");
+    return group.map((entry) => ({ group: i + 1, from_waitlist: fromWaitlist, ...entry }));
+  });
+  const waitlistRows = incoming.filter((r) => r.first_name.trim() && waitlistKeys.has(importNameKey(r.first_name, r.last_name))).length;
   return {
     groups: duplicates.length,
     possibleDuplicateRows: duplicates.reduce((n, g) => n + g.filter((r) => r.origin === "archivo").length, 0),
-    entries: duplicates.flatMap((group, i) => group.map((entry) => ({ group: i + 1, ...entry }))),
+    waitlistRows,
+    entries,
+    waitlistEntries: entries.filter((r) => r.from_waitlist),
     dniWarnings: incoming.filter((r) => r.note?.includes("DNI compartido")),
   };
 }

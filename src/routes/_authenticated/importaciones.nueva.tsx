@@ -99,6 +99,7 @@ function ImportWizardPage() {
   const [defaultStatus, setDefaultStatus] = useState<ParticipantStatus>("pendiente_revision");
   const [defaultAttendeeType, setDefaultAttendeeType] = useState<AttendeeType>("publico");
   const [duplicateStrategy, setDuplicateStrategy] = useState<DuplicateStrategy>("report_only");
+  const [promoteWaitlist, setPromoteWaitlist] = useState(false);
   const [mapping, setMapping] = useState<Record<string, TargetField | "">>({});
   const [submitting, setSubmitting] = useState(false);
   const [importProgress, setImportProgress] = useState<{ done: number; total: number } | null>(null);
@@ -313,6 +314,7 @@ function ImportWizardPage() {
           defaultStatus,
           defaultAttendeeType,
           duplicateStrategy,
+          promoteWaitlist,
           mappings: mappingsArr,
           rows: allRows,
 
@@ -457,6 +459,9 @@ function ImportWizardPage() {
           onRunAnalysis={runAnalysis}
           validRows={validRows}
           filename={parsed.filename}
+          defaultStatus={defaultStatus}
+          promoteWaitlist={promoteWaitlist}
+          setPromoteWaitlist={setPromoteWaitlist}
         />
       )}
 
@@ -913,9 +918,10 @@ function ValidationStep({
   );
 }
 
-function AnalysisStep({ analysis, analyzing, onRunAnalysis, validRows, filename }: {
+function AnalysisStep({ analysis, analyzing, onRunAnalysis, validRows, filename, defaultStatus, promoteWaitlist, setPromoteWaitlist }: {
   analysis: AnalysisResult | null; analyzing: boolean; onRunAnalysis: () => void;
   validRows: Array<Record<string, unknown> & { rowIndex: number }>; filename: string;
+  defaultStatus: ParticipantStatus; promoteWaitlist: boolean; setPromoteWaitlist: (v: boolean) => void;
 }) {
   if (analyzing || !analysis) return (
     <div className="flex items-center justify-between gap-4 text-sm text-muted-foreground">
@@ -925,21 +931,32 @@ function AnalysisStep({ analysis, analyzing, onRunAnalysis, validRows, filename 
   );
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid gap-3 md:grid-cols-4">
         <StatCard label="Filas a importar" value={validRows.length} />
         <StatCard label="Grupos de posibles duplicados" value={analysis.report.groups} />
+        <StatCard label="Estaban en lista de espera" value={analysis.report.waitlistRows} />
         <StatCard label="Filas para revisar" value={analysis.report.possibleDuplicateRows} />
       </div>
+      {analysis.report.waitlistRows > 0 && defaultStatus !== "lista_espera" && (
+        <label className="flex items-start gap-3 rounded-lg border p-3 text-sm cursor-pointer">
+          <input type="checkbox" className="mt-0.5 h-4 w-4 rounded border-input accent-primary" checked={promoteWaitlist} onChange={(e) => setPromoteWaitlist(e.target.checked)} />
+          <span>
+            <strong className="font-medium">Dar entrada a quien está en lista de espera</strong>
+            <span className="block text-xs text-muted-foreground">Cierra su ficha de lista de espera en esta sesión y crea la entrada con la butaca del Excel.</span>
+          </span>
+        </label>
+      )}
       <Button variant="outline" onClick={() => exportImportDuplicateReport(analysis.report, filename)}>
         <FileSpreadsheet className="h-4 w-4 mr-2" />Informe de posibles duplicados (Excel)
       </Button>
       {analysis.report.entries.length > 0 && (
         <ScrollArea className="h-80">
           <Table>
-            <TableHeader><TableRow><TableHead>Grupo</TableHead><TableHead>Nombre</TableHead><TableHead>Origen</TableHead><TableHead>Zona</TableHead><TableHead>Fila</TableHead><TableHead>Butaca</TableHead></TableRow></TableHeader>
+            <TableHeader><TableRow><TableHead>Grupo</TableHead><TableHead>Nombre</TableHead><TableHead>Origen</TableHead><TableHead>Estado</TableHead><TableHead>Zona</TableHead><TableHead>Fila</TableHead><TableHead>Butaca</TableHead></TableRow></TableHeader>
             <TableBody>{analysis.report.entries.map((r, i) => (
               <TableRow key={i}><TableCell>{r.group}</TableCell><TableCell>{r.first_name} {r.last_name}</TableCell>
                 <TableCell>{r.origin === "archivo" ? `Archivo · fila ${r.row_number}` : "Ya en la sesión"}</TableCell>
+                <TableCell>{r.from_waitlist ? <Badge variant="secondary">Estaba en lista de espera</Badge> : (r.outcome ? statusLabel(r.outcome as ParticipantStatus) : "—")}</TableCell>
                 <TableCell>{r.seat_zone ?? "—"}</TableCell><TableCell>{r.seat_row ?? "—"}</TableCell><TableCell>{r.seat_number ?? "—"}</TableCell>
               </TableRow>
             ))}</TableBody>

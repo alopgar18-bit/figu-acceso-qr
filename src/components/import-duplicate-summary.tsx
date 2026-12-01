@@ -19,7 +19,11 @@ export function ImportDuplicateSummary({ batchId, filename }: { batchId: string;
           <Button variant="outline" size="sm" onClick={() => refetch()}>Reintentar</Button></div>
       ) : data ? (
         <div className="flex flex-wrap items-center gap-3">
-          <p className="text-sm">{data.groups} grupos · {data.possibleDuplicateRows} filas para revisar · {data.dniWarnings.length} DNI compartidos</p>
+          <p className="text-sm">
+            {data.groups} grupos · {data.possibleDuplicateRows} filas para revisar
+            {data.waitlistRows > 0 ? ` · ${data.waitlistRows} en lista de espera` : ""}
+            {` · ${data.dniWarnings.length} DNI compartidos`}
+          </p>
           <Button variant="outline" size="sm" onClick={() => exportImportDuplicateReport(data, filename)}>
             <FileSpreadsheet className="h-4 w-4 mr-2" />Informe de posibles duplicados (Excel)
           </Button>

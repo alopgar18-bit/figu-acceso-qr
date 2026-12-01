@@ -30,6 +30,15 @@ describe("informe orientativo de personas", () => {
     const report = buildImportDuplicateReport([person({ note: "DNI compartido: inscripción independiente" })], []);
     expect(report.dniWarnings[0]?.dni).toBe("11111111A");
   });
+  it("marca aparte las coincidencias que estaban en lista de espera", () => {
+    const report = buildImportDuplicateReport(
+      [person({ first_name: "Manuela", last_name: "Míguez Salas" })],
+      [person({ first_name: "Manuela", last_name: "Miguez Salas", origin: "sesión", participant_id: "wl-1", row_number: null, outcome: "lista_espera", seat_zone: null, seat_row: null, seat_number: null })],
+    );
+    expect(report.waitlistRows).toBe(1);
+    expect(report.waitlistEntries).toHaveLength(2);
+    expect(report.entries.every((e) => e.from_waitlist)).toBe(true);
+  });
 });
 
 describe("reintentos de importación", () => {

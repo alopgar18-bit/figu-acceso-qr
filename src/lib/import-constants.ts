@@ -99,7 +99,7 @@ export const DUPLICATE_STRATEGIES: { value: DuplicateStrategy; label: string; de
 // -----------------------------------------------------------------------------
 
 export type DuplicateBlock = "A" | "B" | "C" | "D";
-export type RowAction = "update" | "create_here" | "create_bis" | "skip" | "create_new";
+export type RowAction = "update" | "create_here" | "create_bis" | "skip" | "create_new" | "promote_waitlist";
 
 export const BLOCK_LABEL: Record<DuplicateBlock, string> = {
   A: "Nuevos en esta sesión",
@@ -121,6 +121,7 @@ export const ACTION_LABEL: Record<RowAction, string> = {
   create_bis: "Crear como bis (VIS 2, VIS 3…)",
   skip: "No importar",
   create_new: "Crear",
+  promote_waitlist: "Dar entrada (cerrar lista de espera)",
 };
 
 /** Opciones disponibles y valor por defecto para cada bloque. */

@@ -89,4 +89,32 @@ describe("importación sin bloqueo por personas repetidas", () => {
     expect(tables.event_participants).toHaveLength(2);
     expect(tables.tickets).toHaveLength(2);
   });
+  it("cierra la ficha de lista de espera y crea entrada con butaca al activar promoteWaitlist", async () => {
+    const { client, tables } = fakeDatabase();
+    tables.people?.push({ id: "p-wl", first_name: "Manuela", last_name: "Miguez Salas", dni: null });
+    tables.event_participants?.push({ id: "ep-wl", event_id: "evento", session_id: "sesion", person_id: "p-wl", status: "lista_espera", seat_zone: null, seat_row: null, seat_number: null });
+    const result = await runCommitChunk(client, "admin", null, {
+      ...input([row(1, { first_name: "Manuela", last_name: "Míguez Salas", seat_zone: 'ANFITEATRO "B"', seat_row: "4", seat_number: "27" })]),
+      promoteWaitlist: true,
+    });
+    expect(result.imported).toBe(1);
+    expect(result.errored).toBe(0);
+    expect(tables.event_participants?.find((e) => e.id === "ep-wl")?.status).toBe("cancelado_figurarte");
+    expect(tables.tickets).toHaveLength(1);
+  });
+  it("no cierra la lista de espera si la butaca ya está ocupada", async () => {
+    const { client, tables } = fakeDatabase();
+    tables.people?.push({ id: "p-wl", first_name: "Manuela", last_name: "Miguez Salas", dni: null });
+    tables.event_participants?.push(
+      { id: "ep-wl", event_id: "evento", session_id: "sesion", person_id: "p-wl", status: "lista_espera", seat_zone: null, seat_row: null, seat_number: null },
+      { id: "ep-occ", event_id: "evento", session_id: "sesion", person_id: "p-other", status: "aceptado_pendiente_envio", seat_zone: 'ANFITEATRO "B"', seat_row: "4", seat_number: "27" },
+    );
+    const result = await runCommitChunk(client, "admin", null, {
+      ...input([row(1, { first_name: "Manuela", last_name: "Míguez Salas", seat_zone: 'ANFITEATRO "B"', seat_row: "4", seat_number: "27" })]),
+      perRowActions: { "1": "promote_waitlist" },
+    });
+    expect(result.imported).toBe(0);
+    expect(result.errored).toBe(1);
+    expect(tables.event_participants?.find((e) => e.id === "ep-wl")?.status).toBe("lista_espera");
+  });
 });
