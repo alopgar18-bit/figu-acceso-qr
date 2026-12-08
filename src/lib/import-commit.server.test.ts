@@ -117,4 +117,37 @@ describe("importación sin bloqueo por personas repetidas", () => {
     expect(result.errored).toBe(1);
     expect(tables.event_participants?.find((e) => e.id === "ep-wl")?.status).toBe("lista_espera");
   });
+  it("no añade a lista de espera a quien ya tiene entrada ni toca su butaca", async () => {
+    const { client, tables } = fakeDatabase();
+    tables.people?.push({ id: "p-ent", first_name: "Carmen", last_name: "Pino Vega", dni: null });
+    tables.event_participants?.push({ id: "ep-ent", event_id: "evento", session_id: "sesion", person_id: "p-ent", status: "aceptado_pendiente_envio", seat_zone: "Palco Platea", seat_row: "8", seat_number: "1" });
+    const wl = { seat_zone: null, seat_row: null, seat_number: null };
+    const result = await runCommitChunk(client, "admin", null, {
+      ...input([row(1, wl), row(2, { ...wl, first_name: "Elisa", last_name: "Monzón" })]),
+      defaultStatus: "lista_espera", skipWaitlistIfHasEntry: true,
+    });
+    expect(result.imported).toBe(1);
+    expect(result.skipped).toBe(1);
+    expect(tables.event_participants?.filter((e) => e.status === "lista_espera")).toHaveLength(1);
+    const kept = tables.event_participants?.find((e) => e.id === "ep-ent");
+    expect([kept?.status, kept?.seat_number]).toEqual(["aceptado_pendiente_envio", "1"]);
+  });
+  it("crea una sola ficha de lista de espera por persona repetida en el archivo", async () => {
+    const { client, tables } = fakeDatabase();
+    const wl = { seat_zone: null, seat_row: null, seat_number: null };
+    const data = { ...input([row(1, wl), row(2, { ...wl, first_name: "CARMEN", last_name: "Pino  Vega" }), row(3, wl)]), defaultStatus: "lista_espera" as const, oneWaitlistPerPerson: true };
+    const first = await runCommitChunk(client, "admin", null, data);
+    expect(first.imported).toBe(1);
+    expect(first.skipped).toBe(2);
+    await runCommitChunk(client, "admin", null, { ...data, batchId: first.batchId });
+    expect(tables.event_participants).toHaveLength(1);
+    expect(tables.tickets).toHaveLength(0);
+  });
+  it("sin las casillas, la lista de espera admite repetidos como antes", async () => {
+    const { client, tables } = fakeDatabase();
+    const wl = { seat_zone: null, seat_row: null, seat_number: null };
+    const result = await runCommitChunk(client, "admin", null, { ...input([row(1, wl), row(2, wl)]), defaultStatus: "lista_espera" });
+    expect(result.imported).toBe(2);
+    expect(tables.event_participants).toHaveLength(2);
+  });
 });

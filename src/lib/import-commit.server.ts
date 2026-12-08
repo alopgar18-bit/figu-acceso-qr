@@ -132,11 +132,15 @@ export async function runCommitChunk(
     const nameToPersonId = new Map<string, string>();
     const sessionPersonIds = new Set<string>();
     const waitlistIdsByName = new Map<string, string[]>();
+    // Quien ya tiene entrada activa en la sesión (para no mandarle a lista de espera).
+    const ENTRY_STATUSES = new Set(["aprobado", "aceptado_pendiente_envio", "invitacion_enviada", "pendiente_confirmacion", "confirmado", "qr_generado", "acceso_validado"]);
+    const entryNames = new Set<string>();
     for (const ep of sessionRoster ?? []) {
       const ppl = ep.people as { first_name?: string | null; last_name?: string | null } | null;
       if (ep.person_id) sessionPersonIds.add(ep.person_id as string);
       if (!ppl) continue;
       nameToPersonId.set(nameKey(ppl.first_name, ppl.last_name), ep.person_id as string);
+      if (ep.status && ENTRY_STATUSES.has(ep.status)) entryNames.add(importNameKey(ppl.first_name, ppl.last_name));
       if (ep.status === "lista_espera") {
         const k = importNameKey(ppl.first_name, ppl.last_name);
         const list = waitlistIdsByName.get(k) ?? [];
@@ -554,6 +558,22 @@ export async function runCommitChunk(
               ? "DNI compartido: inscripción independiente; DNI original conservado en observaciones e informe"
               : "Fila recuperada del mismo lote; sin duplicar inscripción");
             continue;
+          }
+          // Lista de espera limpia: sin fichas de espera para quien ya tiene entrada
+          // ni repetidas para la misma persona. Se omite la fila y queda en el informe.
+          if ((row.initial_status ?? data.defaultStatus) === "lista_espera") {
+            const k = importNameKey(row.first_name, row.last_name);
+            if (data.skipWaitlistIfHasEntry && entryNames.has(k)) {
+              skipped++;
+              logRow(row, "skipped", null, "Ya tiene entrada en esta sesión: no se añade a lista de espera");
+              continue;
+            }
+            if (data.oneWaitlistPerPerson && (waitlistIdsByName.get(k)?.length ?? 0) > 0) {
+              skipped++;
+              logRow(row, "skipped", waitlistIdsByName.get(k)?.[0] ?? null, "Solicitud repetida: ya está en lista de espera");
+              continue;
+            }
+            waitlistIdsByName.set(k, [...(waitlistIdsByName.get(k) ?? []), participantId]);
           }
           const personId = await insertNewPerson(row, { id: await importRowId(batch.id, row.rowIndex, "persona") });
           const part = await insertParticipationFor(personId, row, participantId);

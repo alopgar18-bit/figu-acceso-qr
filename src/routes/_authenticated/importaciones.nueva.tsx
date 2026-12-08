@@ -100,6 +100,8 @@ function ImportWizardPage() {
   const [defaultAttendeeType, setDefaultAttendeeType] = useState<AttendeeType>("publico");
   const [duplicateStrategy, setDuplicateStrategy] = useState<DuplicateStrategy>("report_only");
   const [promoteWaitlist, setPromoteWaitlist] = useState(false);
+  const [skipWaitlistIfHasEntry, setSkipWaitlistIfHasEntry] = useState(true);
+  const [oneWaitlistPerPerson, setOneWaitlistPerPerson] = useState(true);
   const [mapping, setMapping] = useState<Record<string, TargetField | "">>({});
   const [submitting, setSubmitting] = useState(false);
   const [importProgress, setImportProgress] = useState<{ done: number; total: number } | null>(null);
@@ -315,6 +317,8 @@ function ImportWizardPage() {
           defaultAttendeeType,
           duplicateStrategy,
           promoteWaitlist,
+          skipWaitlistIfHasEntry,
+          oneWaitlistPerPerson,
           mappings: mappingsArr,
           rows: allRows,
 
@@ -462,6 +466,10 @@ function ImportWizardPage() {
           defaultStatus={defaultStatus}
           promoteWaitlist={promoteWaitlist}
           setPromoteWaitlist={setPromoteWaitlist}
+          skipWaitlistIfHasEntry={skipWaitlistIfHasEntry}
+          setSkipWaitlistIfHasEntry={setSkipWaitlistIfHasEntry}
+          oneWaitlistPerPerson={oneWaitlistPerPerson}
+          setOneWaitlistPerPerson={setOneWaitlistPerPerson}
         />
       )}
 
@@ -918,10 +926,12 @@ function ValidationStep({
   );
 }
 
-function AnalysisStep({ analysis, analyzing, onRunAnalysis, validRows, filename, defaultStatus, promoteWaitlist, setPromoteWaitlist }: {
+function AnalysisStep({ analysis, analyzing, onRunAnalysis, validRows, filename, defaultStatus, promoteWaitlist, setPromoteWaitlist, skipWaitlistIfHasEntry, setSkipWaitlistIfHasEntry, oneWaitlistPerPerson, setOneWaitlistPerPerson }: {
   analysis: AnalysisResult | null; analyzing: boolean; onRunAnalysis: () => void;
   validRows: Array<Record<string, unknown> & { rowIndex: number }>; filename: string;
   defaultStatus: ParticipantStatus; promoteWaitlist: boolean; setPromoteWaitlist: (v: boolean) => void;
+  skipWaitlistIfHasEntry: boolean; setSkipWaitlistIfHasEntry: (v: boolean) => void;
+  oneWaitlistPerPerson: boolean; setOneWaitlistPerPerson: (v: boolean) => void;
 }) {
   if (analyzing || !analysis) return (
     <div className="flex items-center justify-between gap-4 text-sm text-muted-foreground">
@@ -945,6 +955,24 @@ function AnalysisStep({ analysis, analyzing, onRunAnalysis, validRows, filename,
             <span className="block text-xs text-muted-foreground">Cierra su ficha de lista de espera en esta sesión y crea la entrada con la butaca del Excel.</span>
           </span>
         </label>
+      )}
+      {defaultStatus === "lista_espera" && (
+        <div className="space-y-2">
+          <label className="flex items-start gap-3 rounded-lg border p-3 text-sm cursor-pointer">
+            <input type="checkbox" className="mt-0.5 h-4 w-4 rounded border-input accent-primary" checked={skipWaitlistIfHasEntry} onChange={(e) => setSkipWaitlistIfHasEntry(e.target.checked)} />
+            <span>
+              <strong className="font-medium">No añadir a lista de espera a quien ya tiene entrada en esta sesión</strong>
+              <span className="block text-xs text-muted-foreground">Su entrada, butaca y QR no se tocan, y no recibirá el correo de lista de espera. La fila queda anotada como omitida.</span>
+            </span>
+          </label>
+          <label className="flex items-start gap-3 rounded-lg border p-3 text-sm cursor-pointer">
+            <input type="checkbox" className="mt-0.5 h-4 w-4 rounded border-input accent-primary" checked={oneWaitlistPerPerson} onChange={(e) => setOneWaitlistPerPerson(e.target.checked)} />
+            <span>
+              <strong className="font-medium">Una sola ficha por persona repetida en el archivo</strong>
+              <span className="block text-xs text-muted-foreground">Si alguien aparece varias veces, solo se crea su primera ficha de lista de espera para que reciba un único correo.</span>
+            </span>
+          </label>
+        </div>
       )}
       <Button variant="outline" onClick={() => exportImportDuplicateReport(analysis.report, filename)}>
         <FileSpreadsheet className="h-4 w-4 mr-2" />Informe de posibles duplicados (Excel)

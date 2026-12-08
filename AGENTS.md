@@ -3,3 +3,4 @@
 - Seat-issue spreadsheets use the existing read-only session RPC in a browser export helper; patch the generated XLSX sheet view to freeze headers because the community XLSX writer does not persist freeze metadata.
 - New import requests use the report-only path with deterministic person/participant IDs per batch and row; this prevents retry duplicates without merging names or moving existing seats, while legacy queued chunks retain their original contract.
 - Duplicate summaries derive from paginated session rosters and original import-row audit data in a shared pure helper; this preserves uploaded identity data and makes reports available after leaving the wizard.
+- Waitlist imports (destination status lista_espera) take two opt-in flags, skipWaitlistIfHasEntry and oneWaitlistPerPerson, that skip rows by normalized name within the session and log them as skipped; keeps seated attendees out of waitlist mailings without ever touching seats or blocking the import.

@@ -100,6 +100,10 @@ const commitSchema = z.object({
     .optional(),
   /** Si está activo, cierra la ficha en lista de espera al dar de alta la entrada con butaca. */
   promoteWaitlist: z.boolean().optional(),
+  /** Al importar a lista de espera: no añadir a quien ya tiene entrada activa en la sesión. */
+  skipWaitlistIfHasEntry: z.boolean().optional(),
+  /** Al importar a lista de espera: una sola ficha de espera por persona (nombre y apellidos). */
+  oneWaitlistPerPerson: z.boolean().optional(),
   /**
    * Importación por tramos: el navegador envía las filas en bloques pequeños
    * para no superar los límites de tiempo/peticiones del servidor.
@@ -204,6 +208,8 @@ export const queueImport = createServerFn({ method: "POST" })
           rows,
           perRowActions: actions,
           promoteWaitlist: data.promoteWaitlist ?? false,
+          skipWaitlistIfHasEntry: data.skipWaitlistIfHasEntry ?? false,
+          oneWaitlistPerPerson: data.oneWaitlistPerPerson ?? false,
           totalRows: data.rows.length,
         } as never,
       };
