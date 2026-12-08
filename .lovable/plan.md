@@ -7,9 +7,11 @@
 - Cada fila del Excel crea una ficha nueva en lista de espera, sin butaca. Ninguna entrada existente pierde su asiento ni su QR.
 - Según el informe de posibles duplicados: 43 personas que ya tienen butaca aparecen también en el Excel (65 filas), y 179 personas están repetidas 2 o 3 veces dentro del propio Excel (417 filas).
 
+- Aviso "La instancia de Cloud necesita atención": el servidor responde con normalidad (memoria 75 %, disco 45 %, pocas conexiones). El aviso corresponde a un pico de escritura en disco del 7 de diciembre.
+
 ## Pasos
 
-1. Esperar a que termine la importación. No se envía nada a la lista de espera hasta completar los pasos siguientes.
+1. Esperar a que termine la importación y volver a comprobar la salud del servidor. No se envía nada a la lista de espera hasta completar los pasos siguientes.
 2. Cerrar las fichas de lista de espera de quienes ya tienen entrada con butaca en la sesión (mismo nombre y apellidos). Pasan a "cancelado por Figurarte" con el motivo "Ya tiene entrada para el 10 dic". Su entrada, butaca y QR no se tocan.
 3. De las personas repetidas dentro del Excel, dejar una sola ficha en lista de espera por persona y cerrar las demás con el motivo "Solicitud repetida en lista de espera". Así reciben un único correo.
 4. Comprobar el resultado: las 673 entradas con butaca siguen igual, ninguna butaca doble, y nadie con entrada activa queda en lista de espera.
@@ -25,5 +27,7 @@
 - Las cifras definitivas se recalculan al terminar la importación; las de arriba salen del informe generado antes de importar.
 
 ## Ideas opcionales
+
+- Si el aviso de recursos se repite en días de grabación, ampliar un nivel la capacidad del servidor fuera de horas de importación y envío (reinicio de uno o dos minutos, más créditos por hora).
 
 - Que el envío a lista de espera excluya siempre, como red de seguridad, a quien tenga una entrada activa en la misma sesión.
