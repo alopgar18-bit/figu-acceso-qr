@@ -8,5 +8,6 @@
 # Lista de espera del 10 de diciembre
 
 - [x] Casillas del importador: no añadir a lista de espera a quien ya tiene entrada; una ficha por persona repetida.
-- [ ] Al terminar el lote 20d0bc15: cerrar fichas de espera de quien ya tiene butaca y las repetidas (queda una por persona).
-- [ ] Comprobar 673 entradas con butaca intactas, sin butacas dobles, y entregar Excel de fichas cerradas.
+- [x] Lote 20d0bc15 completado: 1.755 filas y 0 errores; cerradas 62 fichas de espera con entrada y 238 repetidas. Quedan 1.455 fichas únicas.
+- [x] Comprobar entradas, butacas y QR intactos, sin butacas dobles, y entregar Excel de las 300 fichas cerradas. Las 666 entradas previas se conservan salvo una cancelación del propio asistente durante la revisión: quedan 665; huella anterior reconstruida idéntica y QR sin cambios.
+- [ ] Publicar las casillas nuevas del importador para que estén disponibles en figurarte.app (pendiente de publicación por el usuario).
