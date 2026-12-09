@@ -2,6 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { APPROVED_LIKE } from "./participant-constants";
 import { sortSessionsUpcomingFirst } from "@/lib/session-sort";
+import { fetchAllPaged } from "./paged-fetch";
+
+const PENDING_STATUSES = ["solicitud_recibida", "pendiente_revision", "lista_espera"] as const;
 
 export function useAssignedSessions() {
   return useQuery({
@@ -24,10 +27,34 @@ export function useSessionDashboard(sessionId: string | undefined) {
     refetchInterval: 8000,
     refetchIntervalInBackground: false,
     queryFn: async () => {
-      const [session, parts, checkins, incidents, last] = await Promise.all([
+      const [session, confirmadosParts, pendingCount, okCheckins, incidents, last] = await Promise.all([
         supabase.from("event_sessions").select("id, name, capacity, starts_at, event_id, allow_companions").eq("id", sessionId!).single(),
-        supabase.from("event_participants").select("id, status, companions_count").eq("session_id", sessionId!),
-        supabase.from("checkins").select("id, participant_id, companions_validated, result, checked_in_at").eq("session_id", sessionId!),
+        // Solo quienes tienen plaza, leídos por páginas: una sesión grande supera
+        // las 1000 filas por petición y el recuento quedaba truncado.
+        fetchAllPaged<{ id: string; status: string; companions_count: number | null }>((from, to) =>
+          supabase
+            .from("event_participants")
+            .select("id, status, companions_count")
+            .eq("session_id", sessionId!)
+            .in("status", APPROVED_LIKE)
+            .order("id", { ascending: true })
+            .range(from, to),
+        ),
+        // Pendientes: se cuentan en la base, sin traer las filas.
+        supabase
+          .from("event_participants")
+          .select("id", { count: "exact", head: true })
+          .eq("session_id", sessionId!)
+          .in("status", [...PENDING_STATUSES]),
+        fetchAllPaged<{ id: string; participant_id: string; companions_validated: number | null }>((from, to) =>
+          supabase
+            .from("checkins")
+            .select("id, participant_id, companions_validated")
+            .eq("session_id", sessionId!)
+            .eq("result", "ok")
+            .order("id", { ascending: true })
+            .range(from, to),
+        ),
         supabase.from("incidents").select("id, title, severity, status, created_at, category, walk_in_companions, participant_id").eq("session_id", sessionId!).order("created_at", { ascending: false }),
         supabase
           .from("checkins")
@@ -38,24 +65,16 @@ export function useSessionDashboard(sessionId: string | undefined) {
       ]);
 
       if (session.error) throw session.error;
-      if (parts.error) throw parts.error;
-      if (checkins.error) throw checkins.error;
+      if (pendingCount.error) throw pendingCount.error;
 
-      // "Confirmados" = participantes con plaza asegurada (mismo criterio que el informe).
-      // Incluye aceptado_pendiente_envio, invitacion_enviada, pendiente_confirmacion, etc.
-      const confirmadosParts = (parts.data ?? []).filter((p) =>
-        (APPROVED_LIKE as readonly string[]).includes(p.status),
-      );
-      // Personas con plaza = titulares + acompañantes (lo que cuenta contra el aforo).
+      // "Confirmados" = personas con plaza asegurada (mismo criterio que el informe):
+      // titulares + acompañantes, que es lo que cuenta contra el aforo.
       const personasConPlaza = confirmadosParts.reduce(
         (sum, p) => sum + 1 + (p.companions_count ?? 0),
         0,
       );
       // "Pendientes" = solicitudes aún sin decisión (no aprobadas ni rechazadas).
-      const pendientes = (parts.data ?? []).filter((p) =>
-        ["solicitud_recibida", "pendiente_revision", "lista_espera"].includes(p.status),
-      );
-      const okCheckins = (checkins.data ?? []).filter((c) => c.result === "ok");
+      const pendientes = pendingCount.count ?? 0;
       const totalPersonsCheckedIn = okCheckins.reduce(
         (sum, c) => sum + 1 + (c.companions_validated ?? 0),
         0,
@@ -65,7 +84,7 @@ export function useSessionDashboard(sessionId: string | undefined) {
       // Entradas registradas vía incidencia (walk-in o resolución manual sin escaneo previo).
       // Se cuentan solo las incidencias de categoría "entrada" que NO están ya vinculadas a un check-in existente.
       const checkedInParticipantIds = new Set(
-        okCheckins.map((c) => (c as { participant_id?: string | null }).participant_id).filter(Boolean) as string[],
+        okCheckins.map((c) => c.participant_id).filter(Boolean),
       );
       const incidentEntries = allIncidents.filter(
         (i) => i.category === "entrada" && !(i.participant_id && checkedInParticipantIds.has(i.participant_id)),
@@ -80,7 +99,7 @@ export function useSessionDashboard(sessionId: string | undefined) {
         session: session.data,
         capacity: session.data?.capacity ?? 0,
         confirmados: personasConPlaza,
-        pendientes: pendientes.length,
+        pendientes,
         checkins: okCheckins.length,
         totalPersonsCheckedIn: totalDentro,
         checkinsPersons: totalPersonsCheckedIn,
