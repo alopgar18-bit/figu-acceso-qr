@@ -60,21 +60,41 @@ Después de aplicar:
 - No se crean estados nuevos: quien recibe butaca pasa de lista de espera a "aceptado pendiente de envío", como en los refuerzos anteriores.
 - No se envía nada automáticamente.
 
-## Pasos de construcción
+## Orden de trabajo
+
+### Fase 1: Excel de propuesta, hoy y lo primero
+
+Solo lectura, no cambia nada en la sesión ni en la aplicación.
+
+- Hoja "Propuesta": las butacas libres (zona, fila, butaca), quién canceló, persona propuesta, teléfono, correo, con quién viene, veces en lista de espera, si ha asistido antes y motivo.
+- Hoja "Reservas": las siguientes 30 personas en orden, para cubrir cancelaciones que sigan llegando.
+- Hoja "Resumen": criterios aplicados y butacas sin candidato, si las hay.
+
+Te lo entrego y me detengo ahí hasta que decidas cómo aplicar.
+
+### Fase 2: aplicar la propuesta para mañana (tú eliges)
+
+- Opción recomendada para el 10 de diciembre: con tu visto bueno sobre el Excel, doy entrada a las personas propuestas igual que en el refuerzo del 3 de diciembre (butaca, enlace y QR, listas para enviar) y tú lanzas el envío desde Envío masivo. No requiere publicar.
+- Alternativa: esperar a la pantalla y aplicarlo desde ella, lo que exige publicar esta noche.
+
+### Fase 3: pantalla dentro de la aplicación
 
 1. Motor de propuesta: función pura con las reglas anteriores y pruebas para cada una (antigüedad, grupos juntos, grupo que no cabe, butaca suelta, aforo).
 2. Lectura en servidor: butacas libres por cancelación del invitado, lista de espera con su historial y propuesta calculada.
 3. Aplicación en servidor: validar de nuevo cada fila, asignar butaca, cambiar estado, crear QR y dejar registro en auditoría.
 4. Pantalla de operación con selección, cambio de persona, reservas y resultado.
 5. Enlace al Envío masivo con las personas aplicadas.
-6. Comprobación en la sesión del 10 de diciembre: ver la propuesta sin aplicar; la aplicación real la lanzas tú desde la pantalla.
+6. Comprobación viendo la propuesta sin aplicar; la aplicación real la lanzas tú.
 
-Hará falta publicar para usarla en figurarte.app.
+Construirla no afecta a figurarte.app hasta que se publique. Recomendación: publicarla después de la grabación de mañana.
 
-## Pendiente de confirmar
+## Riesgos de hacerlo hoy
 
-- Se considera que números seguidos de la misma fila son butacas juntas. Si el teatro numera por pares e impares, dímelo antes de aplicar.
-- La grabación es mañana. Si prefieres no esperar a la pantalla, puedo sacar hoy la misma propuesta en Excel y aplicarla a mano con tu visto bueno, y dejar la pantalla para las siguientes grabaciones.
+- Aplicar la propuesta hoy tiene poco riesgo sobre los datos: solo cambian fichas de lista de espera, y la comprobación de butaca y aforo impide dobles.
+- El riesgo real está en publicar la víspera: el control de acceso de mañana usa la versión publicada, y la publicación incluiría una pantalla nueva sin rodaje y las casillas del importador que aún no se han probado en pantalla.
+- Aviso con menos de 24 horas: parte de los avisados no podrá ir; las reservas del Excel sirven para cubrirlo.
+- Siguen entrando cancelaciones (la última, hoy a las 20:47 hora peninsular), así que la cifra de 58 puede crecer; el Excel se genera con el dato del momento.
+- Numeración: se considera que números seguidos de la misma fila son butacas juntas. Si el teatro numera por pares e impares, dímelo antes de aplicar.
 
 ## Detalles técnicos
 
