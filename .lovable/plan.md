@@ -33,7 +33,7 @@ Desde cada sesión, una pantalla nueva de operación que:
 Sesión > Reasignar canceladas
 +--------------------------------------------------------------+
 | 58 butacas libres · 58 propuestas · 0 sin candidato          |
-| [Recalcular propuesta]            [Seleccionar todas] [ ]    |
+| [Recalcular propuesta] [Exportar Excel] [Seleccionar todas]  |
 +--------------------------------------------------------------+
 | [x] Patio B · Fila 18 · 4   Canceló: Ana P.                  |
 |     Propuesto: Luis G. (grupo de 4) · 6 esperas, nunca entró |
@@ -52,6 +52,9 @@ Después de aplicar:
 - "Aplicar" pide confirmación con el diálogo de acción delicada, indicando cuántas entradas se crean.
 - Si entre la propuesta y la aplicación alguien ocupa una butaca o un candidato deja la lista de espera, esa fila se rechaza y se muestra el motivo; el resto se aplica.
 - "Enviar entradas a estas personas" abre el Envío masivo existente con la selección ya cargada. El envío sigue pasando por la cola actual (correo y WhatsApp con su ritmo controlado) y lo autorizas tú allí.
+- "Exportar propuesta (Excel)" descarga en cualquier momento lo que hay en pantalla, con tus cambios: hojas Propuesta, Reservas y Resumen.
+- Se puede usar tantas veces como haga falta. La pantalla solo muestra las butacas que están libres en ese momento: las ya reasignadas desaparecen y las nuevas cancelaciones aparecen al entrar o al pulsar "Recalcular propuesta". Quien ya recibió entrada deja de salir como candidato.
+- Si una persona reasignada cancela después, su butaca vuelve a aparecer como libre.
 - Acceso desde la ficha de la sesión, junto a "Ver plano". Solo para administradores y coordinadores.
 
 ## Qué no cambia
@@ -78,7 +81,7 @@ Te lo entrego en cuanto esté y sigo con la pantalla mientras lo revisas.
 2. Lectura en servidor: butacas libres por cancelación del invitado, lista de espera con su historial y propuesta calculada.
 3. Aplicación en servidor: validar de nuevo cada fila, asignar butaca, cambiar estado, crear QR y dejar registro en auditoría.
 4. Pantalla de operación con selección, cambio de persona, reservas y resultado.
-5. Enlace al Envío masivo con las personas aplicadas.
+5. Exportación de la propuesta a Excel y enlace al Envío masivo con las personas aplicadas.
 6. Comprobación en la sesión del 10 de diciembre viendo la propuesta sin aplicar, y que coincide con el Excel.
 
 ### Fase 3: publicar y aplicar, hoy
@@ -106,5 +109,7 @@ Si la pantalla diera algún problema esta noche, queda el camino de reserva: apl
 - Butacas libres: `released_seats` con `released_reason = 'cancelado_asistente'` cuya clave física no use ninguna ficha activa; comparación con la misma normalización que `seat_physical_key` (zona completa + fila + butaca).
 - Antigüedad: sesiones distintas en `lista_espera` por nombre+apellido normalizados (regla de duplicados del proyecto), "tuvo entrada" con `APPROVED_LIKE` + `no_presentado`; desempate por `created_at` y fila del lote. Lecturas paginadas.
 - Aplicación fila a fila: comprobar estado `lista_espera`, butaca libre y aforo; actualizar `seat_zone/row/number` y estado `aceptado_pendiente_envio`; QR con la lógica de `generateMissingTickets`; `log_audit` con acción `waitlist.reassign.apply`. El trigger `prevent_duplicate_seat` queda como red de seguridad.
+- Exportación en el navegador con `xlsx`, al estilo de `released-seats-export.ts`, con registro en `audit_logs` (`report.export.waitlist_reassign.xlsx`).
+- Repetible sin estado propio: cada carga recalcula desde las butacas libres actuales y la lista de espera actual; no se guarda la propuesta en la base.
 - Envío: reutiliza `selection_key` (sessionStorage) de `comunicaciones.envio.tsx`; sin cambios en la cola ni en plantillas.
 - Sin migraciones.
