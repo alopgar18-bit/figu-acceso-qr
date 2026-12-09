@@ -66,7 +66,7 @@ function Page() {
   }, [data, searchText, selectedEventId]);
 
   const hasFilters = searchText || selectedEventId !== "all";
-  const hasChild = matches.some((m) => m.routeId === "/_authenticated/sesiones/$sessionId/plano");
+  const hasChild = matches.some((m) => m.routeId.startsWith("/_authenticated/sesiones/"));
 
   if (hasChild) return <Outlet />;
 

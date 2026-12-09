@@ -63,6 +63,7 @@ import { Route as PortalEventosEventIdRouteImport } from './routes/portal.evento
 import { Route as AuthenticatedEventosEventIdEditarRouteImport } from './routes/_authenticated/eventos.$eventId.editar'
 import { Route as AuthenticatedSesionesSessionIdAsignacionRouteImport } from './routes/_authenticated/sesiones.$sessionId.asignacion'
 import { Route as AuthenticatedSesionesSessionIdPlanoRouteImport } from './routes/_authenticated/sesiones.$sessionId.plano'
+import { Route as AuthenticatedSesionesSessionIdReasignacionRouteImport } from './routes/_authenticated/sesiones.$sessionId.reasignacion'
 import { Route as ApiPublicJobsTickRouteImport } from './routes/api/public/jobs/tick'
 import { Route as AuthenticatedEventosEventIdSesionesSessionIdRouteImport } from './routes/_authenticated/eventos.$eventId.sesiones.$sessionId'
 import { Route as AuthenticatedEventosEventIdSesionesNuevaRouteImport } from './routes/_authenticated/eventos.$eventId.sesiones.nueva'
@@ -357,6 +358,12 @@ const AuthenticatedSesionesSessionIdPlanoRoute =
     path: '/$sessionId/plano',
     getParentRoute: () => AuthenticatedSesionesRoute,
   } as any)
+const AuthenticatedSesionesSessionIdReasignacionRoute =
+  AuthenticatedSesionesSessionIdReasignacionRouteImport.update({
+    id: '/$sessionId/reasignacion',
+    path: '/$sessionId/reasignacion',
+    getParentRoute: () => AuthenticatedSesionesRoute,
+  } as any)
 const ApiPublicJobsTickRoute = ApiPublicJobsTickRouteImport.update({
   id: '/api/public/jobs/tick',
   path: '/api/public/jobs/tick',
@@ -429,6 +436,7 @@ export interface FileRoutesByFullPath {
   '/eventos/$eventId/editar': typeof AuthenticatedEventosEventIdEditarRoute
   '/sesiones/$sessionId/asignacion': typeof AuthenticatedSesionesSessionIdAsignacionRoute
   '/sesiones/$sessionId/plano': typeof AuthenticatedSesionesSessionIdPlanoRoute
+  '/sesiones/$sessionId/reasignacion': typeof AuthenticatedSesionesSessionIdReasignacionRoute
   '/api/public/jobs/tick': typeof ApiPublicJobsTickRoute
   '/eventos/$eventId/sesiones/$sessionId': typeof AuthenticatedEventosEventIdSesionesSessionIdRoute
   '/eventos/$eventId/sesiones/nueva': typeof AuthenticatedEventosEventIdSesionesNuevaRoute
@@ -484,6 +492,7 @@ export interface FileRoutesByTo {
   '/eventos/$eventId/editar': typeof AuthenticatedEventosEventIdEditarRoute
   '/sesiones/$sessionId/asignacion': typeof AuthenticatedSesionesSessionIdAsignacionRoute
   '/sesiones/$sessionId/plano': typeof AuthenticatedSesionesSessionIdPlanoRoute
+  '/sesiones/$sessionId/reasignacion': typeof AuthenticatedSesionesSessionIdReasignacionRoute
   '/api/public/jobs/tick': typeof ApiPublicJobsTickRoute
   '/eventos/$eventId/sesiones/$sessionId': typeof AuthenticatedEventosEventIdSesionesSessionIdRoute
   '/eventos/$eventId/sesiones/nueva': typeof AuthenticatedEventosEventIdSesionesNuevaRoute
@@ -544,6 +553,7 @@ export interface FileRoutesById {
   '/_authenticated/eventos/$eventId/editar': typeof AuthenticatedEventosEventIdEditarRoute
   '/_authenticated/sesiones/$sessionId/asignacion': typeof AuthenticatedSesionesSessionIdAsignacionRoute
   '/_authenticated/sesiones/$sessionId/plano': typeof AuthenticatedSesionesSessionIdPlanoRoute
+  '/_authenticated/sesiones/$sessionId/reasignacion': typeof AuthenticatedSesionesSessionIdReasignacionRoute
   '/api/public/jobs/tick': typeof ApiPublicJobsTickRoute
   '/_authenticated/eventos/$eventId/sesiones/$sessionId': typeof AuthenticatedEventosEventIdSesionesSessionIdRoute
   '/_authenticated/eventos/$eventId/sesiones/nueva': typeof AuthenticatedEventosEventIdSesionesNuevaRoute
@@ -604,6 +614,7 @@ export interface FileRouteTypes {
     | '/eventos/$eventId/editar'
     | '/sesiones/$sessionId/asignacion'
     | '/sesiones/$sessionId/plano'
+    | '/sesiones/$sessionId/reasignacion'
     | '/api/public/jobs/tick'
     | '/eventos/$eventId/sesiones/$sessionId'
     | '/eventos/$eventId/sesiones/nueva'
@@ -659,6 +670,7 @@ export interface FileRouteTypes {
     | '/eventos/$eventId/editar'
     | '/sesiones/$sessionId/asignacion'
     | '/sesiones/$sessionId/plano'
+    | '/sesiones/$sessionId/reasignacion'
     | '/api/public/jobs/tick'
     | '/eventos/$eventId/sesiones/$sessionId'
     | '/eventos/$eventId/sesiones/nueva'
@@ -718,6 +730,7 @@ export interface FileRouteTypes {
     | '/_authenticated/eventos/$eventId/editar'
     | '/_authenticated/sesiones/$sessionId/asignacion'
     | '/_authenticated/sesiones/$sessionId/plano'
+    | '/_authenticated/sesiones/$sessionId/reasignacion'
     | '/api/public/jobs/tick'
     | '/_authenticated/eventos/$eventId/sesiones/$sessionId'
     | '/_authenticated/eventos/$eventId/sesiones/nueva'
@@ -1117,6 +1130,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSesionesSessionIdPlanoRouteImport
       parentRoute: typeof AuthenticatedSesionesRoute
     }
+    '/_authenticated/sesiones/$sessionId/reasignacion': {
+      id: '/_authenticated/sesiones/$sessionId/reasignacion'
+      path: '/$sessionId/reasignacion'
+      fullPath: '/sesiones/$sessionId/reasignacion'
+      preLoaderRoute: typeof AuthenticatedSesionesSessionIdReasignacionRouteImport
+      parentRoute: typeof AuthenticatedSesionesRoute
+    }
     '/api/public/jobs/tick': {
       id: '/api/public/jobs/tick'
       path: '/api/public/jobs/tick'
@@ -1219,6 +1239,7 @@ const AuthenticatedPlanosRouteWithChildren =
 interface AuthenticatedSesionesRouteChildren {
   AuthenticatedSesionesSessionIdAsignacionRoute: typeof AuthenticatedSesionesSessionIdAsignacionRoute
   AuthenticatedSesionesSessionIdPlanoRoute: typeof AuthenticatedSesionesSessionIdPlanoRoute
+  AuthenticatedSesionesSessionIdReasignacionRoute: typeof AuthenticatedSesionesSessionIdReasignacionRoute
 }
 
 const AuthenticatedSesionesRouteChildren: AuthenticatedSesionesRouteChildren = {
@@ -1226,6 +1247,8 @@ const AuthenticatedSesionesRouteChildren: AuthenticatedSesionesRouteChildren = {
     AuthenticatedSesionesSessionIdAsignacionRoute,
   AuthenticatedSesionesSessionIdPlanoRoute:
     AuthenticatedSesionesSessionIdPlanoRoute,
+  AuthenticatedSesionesSessionIdReasignacionRoute:
+    AuthenticatedSesionesSessionIdReasignacionRoute,
 }
 
 const AuthenticatedSesionesRouteWithChildren =

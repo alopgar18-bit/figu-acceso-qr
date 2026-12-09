@@ -56,6 +56,11 @@ function Page() {
               </Link>
             </Button>
             <Button asChild variant="outline">
+              <Link to="/sesiones/$sessionId/reasignacion" params={{ sessionId }}>
+                Reasignar canceladas
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
               <Link
                 to="/informes/$eventId"
                 params={{ eventId }}

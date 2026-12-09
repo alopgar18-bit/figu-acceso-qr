@@ -47,7 +47,7 @@ export const enqueueBackgroundJob = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     const { data: row, error } = await supabase
       .from("background_jobs")
-      .insert({ kind: data.kind, payload: data.payload as Json, created_by: userId })
+      .insert({ kind: data.kind, payload: data.payload as NonNullable<Json>, created_by: userId })
       .select()
       .single();
     if (error) throw new Error(error.message);

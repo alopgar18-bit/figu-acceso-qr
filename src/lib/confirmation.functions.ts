@@ -229,7 +229,7 @@ export const confirmAttendance = createServerFn({ method: "POST" })
         session_id: session.id,
         qr_token: randomToken(),
         expires_at: expires,
-        qr_payload: { kind: "titular", person_id: p.person_id } as Json,
+        qr_payload: { kind: "titular", person_id: p.person_id } as NonNullable<Json>,
       });
       for (let i = 0; i < companionsCount; i++) {
         ticketRows.push({
@@ -239,7 +239,7 @@ export const confirmAttendance = createServerFn({ method: "POST" })
           session_id: session.id,
           qr_token: randomToken(),
           expires_at: expires,
-          qr_payload: { kind: "acompanante", index: i + 1 } as Json,
+          qr_payload: { kind: "acompanante", index: i + 1 } as NonNullable<Json>,
         });
       }
     } else {
@@ -249,7 +249,7 @@ export const confirmAttendance = createServerFn({ method: "POST" })
         session_id: session.id,
         qr_token: randomToken(),
         expires_at: expires,
-        qr_payload: { kind: "grupo", includes: 1 + companionsCount } as Json,
+        qr_payload: { kind: "grupo", includes: 1 + companionsCount } as NonNullable<Json>,
       });
     }
 
