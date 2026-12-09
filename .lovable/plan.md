@@ -70,30 +70,33 @@ Solo lectura, no cambia nada en la sesión ni en la aplicación.
 - Hoja "Reservas": las siguientes 30 personas en orden, para cubrir cancelaciones que sigan llegando.
 - Hoja "Resumen": criterios aplicados y butacas sin candidato, si las hay.
 
-Te lo entrego y me detengo ahí hasta que decidas cómo aplicar.
+Te lo entrego en cuanto esté y sigo con la pantalla mientras lo revisas.
 
-### Fase 2: aplicar la propuesta para mañana (tú eliges)
-
-- Opción recomendada para el 10 de diciembre: con tu visto bueno sobre el Excel, doy entrada a las personas propuestas igual que en el refuerzo del 3 de diciembre (butaca, enlace y QR, listas para enviar) y tú lanzas el envío desde Envío masivo. No requiere publicar.
-- Alternativa: esperar a la pantalla y aplicarlo desde ella, lo que exige publicar esta noche.
-
-### Fase 3: pantalla dentro de la aplicación
+### Fase 2: pantalla dentro de la aplicación, hoy
 
 1. Motor de propuesta: función pura con las reglas anteriores y pruebas para cada una (antigüedad, grupos juntos, grupo que no cabe, butaca suelta, aforo).
 2. Lectura en servidor: butacas libres por cancelación del invitado, lista de espera con su historial y propuesta calculada.
 3. Aplicación en servidor: validar de nuevo cada fila, asignar butaca, cambiar estado, crear QR y dejar registro en auditoría.
 4. Pantalla de operación con selección, cambio de persona, reservas y resultado.
 5. Enlace al Envío masivo con las personas aplicadas.
-6. Comprobación viendo la propuesta sin aplicar; la aplicación real la lanzas tú.
+6. Comprobación en la sesión del 10 de diciembre viendo la propuesta sin aplicar, y que coincide con el Excel.
 
-Construirla no afecta a figurarte.app hasta que se publique. Recomendación: publicarla después de la grabación de mañana.
+### Fase 3: publicar y aplicar, hoy
+
+1. Publicas.
+2. Compruebo en figurarte.app que el control de acceso y una entrada con QR abren con normalidad.
+3. Aplicas tú desde la pantalla (todas o las que elijas) y lanzas el envío de entradas.
+4. Compruebo que no hay butacas dobles y que no se supera el aforo de 700.
+
+Si la pantalla diera algún problema esta noche, queda el camino de reserva: aplicar el Excel a mano como el refuerzo del 3 de diciembre, sin depender de la pantalla.
 
 ## Riesgos de hacerlo hoy
 
-- Aplicar la propuesta hoy tiene poco riesgo sobre los datos: solo cambian fichas de lista de espera, y la comprobación de butaca y aforo impide dobles.
-- El riesgo real está en publicar la víspera: el control de acceso de mañana usa la versión publicada, y la publicación incluiría una pantalla nueva sin rodaje y las casillas del importador que aún no se han probado en pantalla.
-- Aviso con menos de 24 horas: parte de los avisados no podrá ir; las reservas del Excel sirven para cubrirlo.
-- Siguen entrando cancelaciones (la última, hoy a las 20:47 hora peninsular), así que la cifra de 58 puede crecer; el Excel se genera con el dato del momento.
+- Validadores: no se ven afectados. La pantalla nueva es independiente y no toca el control de acceso, que no tiene cambios pendientes desde antes del 20 de noviembre. Las entradas nuevas llevan un QR normal y se validan como cualquier otra.
+- Lo que sí se publica junto con la pantalla: las dos casillas nuevas del importador de lista de espera, probadas con pruebas automáticas pero no en pantalla. No intervienen en la validación.
+- Datos: solo cambian fichas de lista de espera; la comprobación de butaca y aforo impide dobles.
+- Aviso con menos de 24 horas: parte de los avisados no podrá ir; las reservas sirven para cubrirlo.
+- Siguen entrando cancelaciones (la última, hoy a las 20:47 hora peninsular); la pantalla recalcula con el dato del momento.
 - Numeración: se considera que números seguidos de la misma fila son butacas juntas. Si el teatro numera por pares e impares, dímelo antes de aplicar.
 
 ## Detalles técnicos
