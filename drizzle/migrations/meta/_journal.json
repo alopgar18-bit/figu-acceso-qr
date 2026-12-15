@@ -92,6 +92,13 @@
       "when": 1796850472959,
       "tag": "0012_waitlist_reassign_history_fast",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797371974902,
+      "tag": "0013_restrict_venue_and_released_seats_read",
+      "breakpoints": true
     }
   ]
 }
