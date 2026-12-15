@@ -25,6 +25,7 @@
 - [x] Reiniciar el backend y comprobar una entrada real en figurarte.app.
 - [x] Vaciar las respuestas caducadas de la tarea por minuto (201 MB; la base pasa de 645 a 444 MB).
 - [x] La tarea por minuto deja de procesar cinco trabajos vacíos en cada ejecución (pendiente de publicar).
-- [ ] Vigilar memoria y disco el 16 de diciembre; si sigue justa, proponer ampliar a Mini para la grabación.
-- [ ] Después del 17: limpiar el historial de ejecuciones (163 MB desde julio) y dejar una limpieza periódica de ambas tablas técnicas.
+- [ ] Vigilar memoria y disco el 16 de diciembre; comprobar también la limpieza diaria y la tarea por minuto. Si la base sigue justa, proponer ampliar a Mini para la grabación.
+- [x] Programar la limpieza técnica diaria (04:19 en Sevilla): respuestas internas de más de 24 horas y hasta 20.000 ejecuciones de más de 3 días. Primera pasada verificada: 20.000 registros técnicos borrados y recuentos de la aplicación intactos.
+- [ ] Después del 17: revisar las consultas lentas de Comunicaciones y los recuentos repetidos de participantes y accesos, cambiando solo lo que las mediciones justifiquen.
 - [ ] Después del 17: pantalla «Archivo de sesiones» según el plan aprobado (copia, verificación, liberar espacio, restaurar).
