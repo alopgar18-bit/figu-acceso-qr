@@ -15,9 +15,18 @@ Nada se archiva ni se borra de forma automática.
 - Borrar hoy una sesión arrastra fichas, entradas y accesos, pero deja sueltos sus lotes de importación, comunicaciones, incidencias y butacas liberadas. Por eso no se reutiliza ese borrado.
 - La pantalla «Reasignar canceladas» calcula la prioridad con el historial de cada persona en sesiones anteriores. Si esas sesiones se archivan sin más, se perdería esa antigüedad.
 
-## Pasos
+## Antes del 17 de diciembre (sin coste)
 
-1. Estabilizar la base. Con la base sin responder no se puede copiar ni verificar nada. Queda pendiente tu decisión sobre el cambio de tamaño que te propuse; el archivo es complementario, no lo sustituye.
+1. Reiniciar el backend: ahora mismo no responde a las consultas. Supone unos minutos sin servicio.
+2. Comprobar que vuelve a responder: abrir una entrada real con su QR y el control de acceso.
+3. Leer las consultas más pesadas y el estado de memoria y disco, para confirmar qué provoca el exceso de lecturas y escrituras. La causa aún no está confirmada.
+4. Corregir solo lo que tenga una causa clara y bajo riesgo (un índice que falte, una pantalla que lea tablas enteras, una tarea por minuto que trabaje de más). Sin tocar inscripción, entradas ni acceso.
+5. Medir si hay datos de trabajo ya inútiles (restos de importaciones terminadas) y proponerte su limpieza antes de borrar nada.
+6. Si después de esto la base sigue justa, te propondré de nuevo ampliar a Mini para la grabación; se puede volver a bajar después.
+
+## Después del 17 de diciembre: archivo de sesiones
+
+1. Partir de una base estable: sin ella no se puede copiar ni verificar nada.
 2. Medir por sesión cuántas fichas, entradas, comunicaciones y lotes tiene, para que la pantalla muestre el ahorro estimado de cada candidata.
 3. Guardar un resumen mínimo del historial antes de archivar: por persona y sesión, si estuvo en lista de espera, si tuvo entrada, si asistió o canceló. Así la reasignación de canceladas mantiene las prioridades aunque la sesión esté archivada.
 4. Pantalla «Archivo de sesiones» (solo administradores), con tres acciones por sesión:
