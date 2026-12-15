@@ -33,7 +33,7 @@ La limpieza se ejecuta una vez al día; su carga es despreciable frente a la tar
 Después de la limpieza, atacar solo lo que siga apareciendo en las mediciones:
 
 1. **Comunicaciones:** revisar el plan de las consultas con filtros por estado, evento y metadatos; añadir un índice específico o simplificar la consulta solo si la medición lo justifica. Un índice acelera lecturas, pero ocupa espacio y encarece ligeramente las escrituras.
-2. **Participantes y accesos:** eliminar recuentos exactos repetidos en cada página cuando no se necesiten y mantener lecturas paginadas con orden estable. Así se reduce trabajo al abrir Aforo, informes y listados grandes.
+2. **Participantes y accesos:** «participantes» son las personas inscritas y «accesos» son los registros de entrada por puerta. Algunas pantallas vuelven a contar miles de fichas cada vez que se abre una página o se cambia de tramo. Eso puede notarse como esperas, indicadores de carga o listados que tardan varios segundos en actualizarse. La mejora consiste en pedir esos totales solo cuando hagan falta y mantener la paginación ordenada. No cambia lo que ve el equipo ni lo que puede hacer: mismas personas, mismos totales, mismos QR y mismo control de acceso, pero con menos espera. Tampoco borra historial de entradas.
 3. **Tarea por minuto:** después del 17, valorar que las comprobaciones en vacío sean menos frecuentes o se activen al encolar trabajo, conservando la reanudación automática y sin retrasar los envíos.
 4. **Datos históricos:** mantener como proyecto separado el archivo restaurable de sesiones antiguas ya aprobado; no forma parte de esta limpieza automática.
 
