@@ -39,7 +39,9 @@ export const Route = createFileRoute("/api/public/jobs/tick")({
             console.error("[jobs.tick] claim failed", claimErr);
             break;
           }
-          if (!job) break;
+          // Sin trabajos en cola la función devuelve una fila con todo a null:
+          // hay que cortar aquí o se "procesan" cinco trabajos vacíos por minuto.
+          if (!job || !(job as { id?: string | null }).id) break;
 
           const j = job as unknown as {
             id: string;

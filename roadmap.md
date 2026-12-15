@@ -19,3 +19,12 @@
 - [x] Comprobada de principio a fin con datos de prueba aislados (ya borrados) y en la sesión real sin aplicar.
 - [ ] Publicar para usarla en figurarte.app (pendiente del usuario); después, aplicar y enviar desde la pantalla.
 - [ ] Tras publicar: comprobar que el control de acceso y una entrada con QR abren con normalidad.
+
+# Rendimiento de la base y archivo de sesiones
+
+- [x] Reiniciar el backend y comprobar una entrada real en figurarte.app.
+- [x] Vaciar las respuestas caducadas de la tarea por minuto (201 MB; la base pasa de 645 a 444 MB).
+- [x] La tarea por minuto deja de procesar cinco trabajos vacíos en cada ejecución (pendiente de publicar).
+- [ ] Vigilar memoria y disco el 16 de diciembre; si sigue justa, proponer ampliar a Mini para la grabación.
+- [ ] Después del 17: limpiar el historial de ejecuciones (163 MB desde julio) y dejar una limpieza periódica de ambas tablas técnicas.
+- [ ] Después del 17: pantalla «Archivo de sesiones» según el plan aprobado (copia, verificación, liberar espacio, restaurar).
